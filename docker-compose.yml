@@ -1,0 +1,31 @@
+version: "3.8"
+
+services:
+  whatsapp-bot:
+    build: .
+    container_name: whatsapp-bot
+    ports:
+      - "${NODE_PORT:-3003}:3003"
+    volumes:
+      - bot_data:/app/data
+      - bot_logs:/app/logs
+      - bot_auth:/app/.wwebjs_auth_v2
+    environment:
+      - NODE_ENV=production
+      - NODE_PORT=3003
+      - WA_HEADLESS=true
+      - DB_PATH=/app/data/bot.db
+      - LOG_FILE_PATH=/app/logs/app.log
+      - LOG_LEVEL=info
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://localhost:3003/api/health', (r) => {process.exit(r.statusCode === 200 ? 0 : 1)})"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 15s
+
+volumes:
+  bot_data:
+  bot_logs:
+  bot_auth:

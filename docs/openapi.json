@@ -1,0 +1,414 @@
+{
+    "openapi": "3.0.3",
+    "info": {
+        "title": "WhatsApp Web Bot API",
+        "version": "2.1.0",
+        "description": "WhatsApp 桌面自动化工具 API。支持多账号管理、群发广播、自动回复、联系人导入等功能。",
+        "contact": { "name": "WhatsApp Bot Team" }
+    },
+    "servers": [
+        { "url": "http://127.0.0.1:3001", "description": "本地开发服务器" }
+    ],
+    "tags": [
+        { "name": "Status", "description": "客户端状态与连接" },
+        { "name": "Accounts", "description": "多账号管理" },
+        { "name": "Contacts", "description": "联系人管理" },
+        { "name": "Chat", "description": "聊天操作" },
+        { "name": "Groups", "description": "群组管理" },
+        { "name": "Broadcast", "description": "群发广播" },
+        { "name": "AutoReply", "description": "自动回复规则" },
+        { "name": "Media", "description": "媒体发送" },
+        { "name": "ImportedContacts", "description": "CSV 联系人导入" },
+        { "name": "Schedule", "description": "定时任务" },
+        { "name": "Extras", "description": "搜索/标签/统计" },
+        { "name": "Health", "description": "健康检查" }
+    ],
+    "paths": {
+        "/api/health": {
+            "get": {
+                "tags": ["Health"],
+                "summary": "服务健康检查",
+                "responses": {
+                    "200": {
+                        "description": "服务正常",
+                        "content": {
+                            "application/json": {
+                                "schema": { "$ref": "#/components/schemas/SuccessResponse" },
+                                "example": {
+                                    "success": true,
+                                    "data": {
+                                        "status": "ok",
+                                        "uptime": 3600,
+                                        "timestamp": "2026-05-17T00:00:00Z",
+                                        "nodeVersion": "v20.0.0"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/health/db": {
+            "get": {
+                "tags": ["Health"],
+                "summary": "数据库连接检查",
+                "responses": {
+                    "200": {
+                        "description": "数据库正常",
+                        "content": {
+                            "application/json": {
+                                "schema": { "$ref": "#/components/schemas/SuccessResponse" }
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "数据库不可用",
+                        "content": {
+                            "application/json": {
+                                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/status": {
+            "get": {
+                "tags": ["Status"],
+                "summary": "获取客户端状态",
+                "responses": {
+                    "200": {
+                        "description": "客户端状态",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "status": { "type": "string", "enum": ["online", "offline", "connecting", "qr"] },
+                                        "qr": { "type": "string", "description": "QR 码数据(status=qr时)" }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/profile": {
+            "get": {
+                "tags": ["Status"],
+                "summary": "获取当前用户资料",
+                "responses": {
+                    "200": {
+                        "description": "用户资料",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "status": { "type": "string" },
+                                        "name": { "type": "string" },
+                                        "number": { "type": "string" },
+                                        "avatarUrl": { "type": "string" },
+                                        "accountLevel": { "type": "string" },
+                                        "dailyStats": { "type": "object" }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/connect": {
+            "post": {
+                "tags": ["Status"],
+                "summary": "连接 WhatsApp 客户端",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "forceNew": { "type": "boolean" },
+                                    "clientId": { "type": "string" },
+                                    "accountName": { "type": "string" }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "连接成功/返回 QR 码",
+                        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/SuccessResponse" } } }
+                    }
+                }
+            }
+        },
+        "/api/logout": {
+            "post": {
+                "tags": ["Status"],
+                "summary": "退出登录",
+                "responses": {
+                    "200": { "description": "退出成功" }
+                }
+            }
+        },
+        "/api/sessions": {
+            "get": {
+                "tags": ["Status"],
+                "summary": "获取所有账号会话",
+                "responses": {
+                    "200": { "description": "会话列表" }
+                }
+            }
+        },
+        "/api/accounts": {
+            "get": {
+                "tags": ["Accounts"],
+                "summary": "列出所有账号",
+                "responses": {
+                    "200": {
+                        "description": "账号列表",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "success": { "type": "boolean" },
+                                        "accounts": { "type": "array", "items": { "$ref": "#/components/schemas/Account" } },
+                                        "total": { "type": "integer" }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "tags": ["Accounts"],
+                "summary": "创建新账号",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": ["name"],
+                                "properties": {
+                                    "name": { "type": "string", "description": "账号名称" },
+                                    "phone": { "type": "string", "description": "手机号(可选)" }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": { "200": { "description": "创建成功" } }
+            }
+        },
+        "/api/accounts/{id}": {
+            "get": {
+                "tags": ["Accounts"],
+                "summary": "获取单个账号详情",
+                "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+                "responses": { "200": { "description": "账号详情" } }
+            },
+            "put": {
+                "tags": ["Accounts"],
+                "summary": "更新账号信息",
+                "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+                "responses": { "200": { "description": "更新成功" } }
+            },
+            "delete": {
+                "tags": ["Accounts"],
+                "summary": "删除账号",
+                "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+                "responses": { "200": { "description": "删除成功" } }
+            }
+        },
+        "/api/chats": {
+            "get": {
+                "tags": ["Contacts"],
+                "summary": "获取所有聊天列表",
+                "responses": { "200": { "description": "聊天列表" } }
+            }
+        },
+        "/api/contacts-list": {
+            "get": {
+                "tags": ["Contacts"],
+                "summary": "获取联系人列表",
+                "responses": { "200": { "description": "联系人列表" } }
+            }
+        },
+        "/api/send": {
+            "post": {
+                "tags": ["Chat"],
+                "summary": "发送文本消息",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": ["to", "message"],
+                                "properties": {
+                                    "to": { "type": "string", "description": "接收者 ID" },
+                                    "message": { "type": "string", "description": "消息内容" }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "发送结果",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "success": { "type": "boolean" },
+                                        "messageId": { "type": "string" }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/broadcast": {
+            "post": {
+                "tags": ["Broadcast"],
+                "summary": "启动群发",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "message": { "type": "string", "description": "消息内容" },
+                                    "interval": { "type": "number", "default": 10000, "description": "发送间隔(ms)" },
+                                    "simulateTyping": { "type": "boolean", "default": false },
+                                    "targetType": { "type": "string", "enum": ["chats", "contacts", "nohistory", "manual", "imported", "groups", "private"] },
+                                    "excludeGroups": { "type": "boolean", "default": true }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": { "200": { "description": "群发启动结果" } }
+            }
+        },
+        "/api/broadcast-status": {
+            "get": {
+                "tags": ["Broadcast"],
+                "summary": "获取群发进度",
+                "responses": { "200": { "description": "群发进度" } }
+            }
+        },
+        "/api/broadcast/stop": {
+            "post": {
+                "tags": ["Broadcast"],
+                "summary": "停止群发",
+                "responses": { "200": { "description": "停止成功" } }
+            }
+        },
+        "/api/auto-reply": {
+            "get": {
+                "tags": ["AutoReply"],
+                "summary": "获取自动回复规则",
+                "responses": { "200": { "description": "规则列表" } }
+            },
+            "post": {
+                "tags": ["AutoReply"],
+                "summary": "添加自动回复规则",
+                "responses": { "200": { "description": "添加成功" } }
+            }
+        },
+        "/api/groups": {
+            "get": {
+                "tags": ["Groups"],
+                "summary": "获取群组列表",
+                "responses": { "200": { "description": "群组列表" } }
+            }
+        },
+        "/api/send-media": {
+            "post": {
+                "tags": ["Media"],
+                "summary": "发送媒体文件",
+                "responses": { "200": { "description": "发送结果" } }
+            }
+        },
+        "/api/imported-contacts": {
+            "get": {
+                "tags": ["ImportedContacts"],
+                "summary": "获取已导入联系人",
+                "responses": { "200": { "description": "联系人列表" } }
+            },
+            "post": {
+                "tags": ["ImportedContacts"],
+                "summary": "从 CSV 导入联系人",
+                "responses": { "200": { "description": "导入结果" } }
+            }
+        },
+        "/api/scheduled-tasks": {
+            "get": {
+                "tags": ["Schedule"],
+                "summary": "获取定时任务",
+                "responses": { "200": { "description": "任务列表" } }
+            },
+            "post": {
+                "tags": ["Schedule"],
+                "summary": "添加定时任务",
+                "responses": { "200": { "description": "添加成功" } }
+            }
+        },
+        "/api/stats": {
+            "get": {
+                "tags": ["Extras"],
+                "summary": "获取统计概览",
+                "responses": { "200": { "description": "统计数据" } }
+            }
+        }
+    },
+    "components": {
+        "schemas": {
+            "SuccessResponse": {
+                "type": "object",
+                "properties": {
+                    "success": { "type": "boolean", "example": true },
+                    "data": { "type": "object" },
+                    "timestamp": { "type": "string", "format": "date-time" }
+                }
+            },
+            "ErrorResponse": {
+                "type": "object",
+                "properties": {
+                    "success": { "type": "boolean", "example": false },
+                    "error": {
+                        "type": "object",
+                        "properties": {
+                            "code": { "type": "string" },
+                            "message": { "type": "string" }
+                        }
+                    }
+                }
+            },
+            "Account": {
+                "type": "object",
+                "properties": {
+                    "id": { "type": "string" },
+                    "name": { "type": "string" },
+                    "phone": { "type": "string" },
+                    "level": { "type": "string", "enum": ["NEW_ACCOUNT", "STABLE_ACCOUNT", "MATURE_ACCOUNT"] },
+                    "status": { "type": "string", "enum": ["online", "offline", "connecting"] },
+                    "daily_sent": { "type": "integer" },
+                    "daily_limit": { "type": "integer" },
+                    "created_at": { "type": "string", "format": "date-time" }
+                }
+            }
+        }
+    }
+}

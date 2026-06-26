@@ -1,0 +1,87 @@
+{
+  "account": {
+    "id": "string — WhatsApp 账号 ID",
+    "name": "string — 显示名称",
+    "phone": "string — 手机号",
+    "level": "'NEW_ACCOUNT' | 'STABLE_ACCOUNT' | 'MATURE_ACCOUNT'",
+    "status": "'online' | 'offline' | 'connecting'",
+    "dailySent": "number — 今日已发送数",
+    "dailyLimit": "number — 每日上限",
+    "totalSent": "number — 总发送数",
+    "totalFailed": "number — 总失败数",
+    "lastActive": "string (ISO date) — 最后活跃时间",
+    "createdAt": "string (ISO date)",
+    "updatedAt": "string (ISO date)"
+  },
+  "contact": {
+    "id": "string — WhatsApp 联系人 ID",
+    "name": "string — 显示名称",
+    "number": "string — 手机号",
+    "isGroup": "boolean — 是否群组",
+    "isBusiness": "boolean — 是否商业账号"
+  },
+  "chat": {
+    "id": "string",
+    "name": "string",
+    "number": "string",
+    "isGroup": "boolean",
+    "lastMessage": "string | null",
+    "participants": "number — 群组人数(群组时)",
+    "unreadCount": "number — 未读数"
+  },
+  "message": {
+    "id": "string",
+    "body": "string",
+    "from": "string",
+    "to": "string",
+    "timestamp": "number — Unix时间戳",
+    "fromMe": "boolean",
+    "hasMedia": "boolean",
+    "type": "string — chat/image/video/document等"
+  },
+  "broadcastConfig": {
+    "message": "string | string[] — 消息内容",
+    "interval": "number — 发送间隔(ms)，默认10000",
+    "randomInterval": "boolean — 随机间隔，默认true",
+    "randomizeMsg": "boolean — 随机消息，默认true",
+    "simulateTyping": "boolean — 模拟打字，默认false",
+    "simulateMouse": "boolean — 模拟鼠标，默认false",
+    "respectHours": "boolean — 遵守时间限制，默认true",
+    "randomPause": "boolean — 随机暂停，默认true",
+    "excludeGroups": "boolean — 排除群组，默认true",
+    "targetType": "'chats' | 'contacts' | 'nohistory' | 'manual' | 'imported' | 'groups' | 'private'",
+    "manualNumbers": "string[] — targetType=manual时",
+    "accountLevel": "'new' | 'stable' | 'mature'",
+    "personalize": "object — 个性化设置"
+  },
+  "autoReplyRule": {
+    "id": "string",
+    "keyword": "string — 匹配关键词",
+    "reply": "string — 回复内容",
+    "matchType": "'keyword' | 'exact' | 'regex' — 匹配方式",
+    "enabled": "boolean"
+  },
+  "scheduledTask": {
+    "id": "string",
+    "name": "string — 任务名称",
+    "type": "'once' | 'daily'",
+    "time": "string (ISO) — 执行时间",
+    "dailyTime": "string — 每日时间(HH:mm)",
+    "message": "string — 消息内容",
+    "target": "'all' | 'private' | 'groups'",
+    "enabled": "boolean"
+  },
+  "importedContact": {
+    "name": "string",
+    "phone": "string — 国际格式",
+    "hasWhatsApp": "boolean | null",
+    "source": "string — 来源文件名",
+    "importedAt": "string (ISO date)"
+  },
+  "apiResponse": {
+    "success": "boolean",
+    "data": "object | null — 成功时",
+    "error": "{ code: string, message: string } — 失败时",
+    "timestamp": "string (ISO date)"
+  }
+}

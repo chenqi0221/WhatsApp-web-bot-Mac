@@ -1,0 +1,57 @@
+{
+  "env": {
+    "description": "环境配置。通过 NODE_ENV 环境变量切换。",
+    "defaults": {
+      "NODE_ENV": "development",
+      "PORT": 3001
+    }
+  },
+  "development": {
+    "port": 3001,
+    "database": {
+      "path": "./data/whatsapp-dev.db"
+    },
+    "logging": {
+      "level": "debug",
+      "filePath": "./data/logs/app.log"
+    },
+    "security": {
+      "rateLimit": { "windowMs": 60000, "max": 1000 },
+      "cors": {
+        "origins": ["http://localhost:1420", "http://127.0.0.1:1420", "http://localhost:5173", "tauri://localhost"]
+      }
+    }
+  },
+  "staging": {
+    "port": 3001,
+    "database": {
+      "path": "./data/whatsapp-staging.db"
+    },
+    "logging": {
+      "level": "info",
+      "filePath": "./data/logs/app.log"
+    },
+    "security": {
+      "rateLimit": { "windowMs": 60000, "max": 500 },
+      "cors": {
+        "origins": ["http://localhost:1420", "tauri://localhost"]
+      }
+    }
+  },
+  "production": {
+    "port": 3001,
+    "database": {
+      "path": "./data/whatsapp.db"
+    },
+    "logging": {
+      "level": "warn",
+      "filePath": "./data/logs/app.log"
+    },
+    "security": {
+      "rateLimit": { "windowMs": 60000, "max": 300 },
+      "cors": {
+        "origins": ["tauri://localhost"]
+      }
+    }
+  }
+}
